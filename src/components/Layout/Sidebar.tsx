@@ -1,14 +1,30 @@
 import { Button  } from '@headlessui/react'
+import MultipleSelectDropdown from 'components/Form/MultipleSelectDropdown';
 import NumberInput from 'components/Form/NumberInput';
 import SelectInput from 'components/Form/SelectInput';
 import ToggleInput from 'components/Form/ToggleInput';
 import { SettingPresets } from 'constants/settings';
 import { useSettingsContext } from 'contexts/settings'
+import { useMemo } from 'react';
+import { without, uniq } from 'lodash-es';
+import ColorPickerInput from 'components/Form/ColorPickerInput';
 
 export default function Sidebar() {
-  const { register, reset, watch, setValue } = useSettingsContext();
+  const { register, reset, watch, setValue, pokemonData } = useSettingsContext();
 
   const shufflePokemons = watch('shufflePokemons');
+  const pokemonIgnoreList = watch('pokemonIgnoreList');
+
+  const pokemonSelectItems = useMemo(() => (
+    pokemonData?.list.map((pokemon) => ({
+      id: pokemon.idx,
+      name: `#${pokemon.idx} - ${pokemon.slug.eng}`,
+    })) || []
+  ), [pokemonData?.list]);
+
+  const selectedPokemonIds = useMemo(() => {
+    return pokemonSelectItems.map((item) => item.id).filter((id) => !pokemonIgnoreList.includes(id));
+  }, [pokemonIgnoreList, pokemonSelectItems]);
 
   return (
     <div className="flex h-screen flex-col justify-between border-e bg-slate-800 w-[360px] overflow-hidden shrink-0">
@@ -21,12 +37,32 @@ export default function Sidebar() {
           <NumberInput fieldName="drawHeight" register={register} colspan={6} />
           <NumberInput fieldName="drawScale" register={register} colspan={6} />
           <ToggleInput fieldName="scaleCanvas" watch={watch} setValue={setValue} colspan={6} />
-          <ToggleInput fieldName="enablePolka" watch={watch} setValue={setValue} colspan={12} />
+          <NumberInput fieldName="drawNumCol" register={register} colspan={6} />
+          <ToggleInput fieldName="enablePolka" watch={watch} setValue={setValue} colspan={6} />
+          <MultipleSelectDropdown
+            colspan={6}
+            fieldName="selectedPokemon" items={pokemonSelectItems} selectedItemIds={selectedPokemonIds}
+            onClickItem={(pokemonId, checked) => {
+              if (!checked) {
+                setValue('pokemonIgnoreList', uniq([...pokemonIgnoreList, pokemonId]));
+              } else {
+                setValue('pokemonIgnoreList', without(pokemonIgnoreList, pokemonId));
+              }
+            }}
+            onSelectAll={() => {
+              setValue('pokemonIgnoreList', []);
+            }}
+            onDeselectAll={() => {
+              setValue('pokemonIgnoreList', pokemonSelectItems.map((item) => item.id));
+            }}
+          />
+          <ToggleInput fieldName="excludeSelection" watch={watch} setValue={setValue} colspan={6} />
           <NumberInput fieldName="minPokemons" register={register} colspan={12} />
           <NumberInput fieldName="horizontalPadding" register={register} colspan={6} />
           <NumberInput fieldName="verticalPadding" register={register} colspan={6} />
           <ToggleInput fieldName="shufflePokemons" watch={watch} setValue={setValue} colspan={6} />
           {shufflePokemons && <NumberInput fieldName="shufflePokemonsSeed" register={register} colspan={6} />}
+          <ColorPickerInput fieldName="backgroundColor" register={register} colspan={12}  />
         </div>
       </div>
 

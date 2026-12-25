@@ -49,7 +49,7 @@ export default function SelectInput<T extends FieldValues>({
         onChange={(newId: string) => setValue(fieldName, newId as PathValue<T, Path<T>>)}
         onClose={() => setQuery('')}
       >
-        <div className="relative">
+        <div className="relative mt-3">
           <ComboboxInput
             className={clsx(
               'w-full rounded-lg border-none bg-white/5 py-1.5 pr-8 pl-3 text-sm/6 text-white',

@@ -24,6 +24,9 @@ export type SettingsFormValue = {
   minPokemons: number;
   shufflePokemons: boolean;
   shufflePokemonsSeed: number;
+  pokemonIgnoreList: string[];
+  excludeSelection: boolean;
+  backgroundColor: string;
 }
 
 export type SettingsPreset = {
@@ -61,6 +64,9 @@ const getDefaultSettings = (): SettingsFormValue => ({
   minPokemons: 0,
   shufflePokemons: false,
   shufflePokemonsSeed: 0,
+  pokemonIgnoreList: [],
+  excludeSelection: false,
+  backgroundColor: '#4f5463',
 });
 
 export const SettingsContextProvider = ({

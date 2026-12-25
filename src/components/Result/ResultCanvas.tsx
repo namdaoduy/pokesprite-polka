@@ -7,6 +7,9 @@ export default function ResultCanvas() {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const { watch, pokemonData, pokemonSprite } = useSettingsContext();
 
+  const allSettings = watch();
+  console.log({ allSettings });
+
   const originalCanvasWidth = watch('canvasWidth');
   const originalCanvasHeight = watch('canvasHeight');
   const spriteWidth = watch('spriteWidth');
@@ -23,6 +26,9 @@ export default function ResultCanvas() {
   const minPokemons = watch('minPokemons');
   const shufflePokemons = watch('shufflePokemons');
   const shufflePokemonsSeed = watch('shufflePokemonsSeed');
+  const pokemonIgnoreList = watch('pokemonIgnoreList');
+  const excludeSelection = watch('excludeSelection');
+  const backgroundColor = watch('backgroundColor');
 
   const canvasWidth = scaleCanvas ? originalCanvasWidth * drawScale : originalCanvasWidth;
   const canvasHeight = scaleCanvas ? originalCanvasHeight * drawScale : originalCanvasHeight;
@@ -35,7 +41,7 @@ export default function ResultCanvas() {
     if (!ctx) {
       return;
     }
-    if (!pokemonData || !pokemonSprite) {
+    if (!pokemonData?.list?.length || !pokemonSprite) {
       return;
     }
 
@@ -44,15 +50,26 @@ export default function ResultCanvas() {
 
     // Draw BG
     ctx.rect(0, 0, canvasWidth, canvasHeight);
-    ctx.fillStyle = '#4f5463';
+    ctx.fillStyle = backgroundColor;
     ctx.fill();
 
     // Draw pokemon images
-    let renderList = [...pokemonData.list];
+    const filteredPokemonDataList = pokemonData.list.filter((pokemon) => {
+      const isInList = pokemonIgnoreList.includes(pokemon.idx);
+      if (!excludeSelection) {
+        return !isInList;
+      } else {
+        return isInList;
+      }
+    });
+    if (!filteredPokemonDataList.length) {
+      return;
+    }
+    let renderList = [...filteredPokemonDataList];
     if (minPokemons > renderList.length) {
       const loopCount = Math.floor(minPokemons / renderList.length);
       for (let i = 0; i < loopCount; i++) {
-        renderList = [...renderList, ...pokemonData.list];
+        renderList = [...renderList, ...filteredPokemonDataList];
       }
       renderList = renderList.slice(0, minPokemons);
     }
@@ -124,6 +141,9 @@ export default function ResultCanvas() {
     minPokemons,
     shufflePokemons,
     shufflePokemonsSeed,
+    pokemonIgnoreList,
+    excludeSelection,
+    backgroundColor,
   ]);
 
   return (
